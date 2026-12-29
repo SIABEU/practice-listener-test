@@ -22,7 +22,7 @@ footer{font-size:16px;color:#38433f;margin-top:36px;border-top:3px solid var(--g
 <p id="dm" class="y" style="border-radius:12px;padding:12px 14px" hidden><b>Demo.</b> No piano needed. A recorded piano plays for you, with mistakes. Turn the sound on.</p>
 <section id="home"><h1>Play it. Hear yourself get better.</h1><p>Choose the piece you want to play from your book.</p><div id="list"></div>
 <h2>Before you start</h2><ol><li>Put your phone or tablet on the music stand.</li><li>Play without a pedal and count silently.</li><li>Any speed is fine. If you stop, go back to the start of a measure and carry on.</li></ol>
-<div id="midi"></div><p><a href="?demo" style="color:var(--g);font-weight:700">No piano here? See the demo</a></p><p>The app is optional. Nothing is sent anywhere. Recordings stay on this device, and you can delete them.</p></section>
+<div id="midi"></div><p><a href="demo.html" style="color:var(--g);font-weight:700">No piano here? See the demo</a></p><p>The app is optional. Nothing is sent anywhere. Recordings stay on this device, and you can delete them.</p></section>
 <section id="piece" hidden><h1 id="pt"></h1><p id="pb"></p><button class="card" id="go1">Play and check<small>Both hands. It shows which measures to practice.</small></button><button class="card b" id="go2">Your best take<small id="g2"></small></button><button class="card b" id="go3">Your two hands<small id="g3"></small></button><button class="w" id="del">Delete my recordings of this piece</button></section>
 <section id="rec" hidden><h1 id="rt"></h1><p id="rs" role="status"></p><div id="tm">0:00</div><div id="lev"><i></i></div><p id="lh"></p><p id="rh">When you finish, take your hands off the keys. The app stops by itself after a few seconds.</p><button id="done">I have finished</button><button class="w" id="cancel">Cancel</button></section>
 <section id="wait" hidden><h1>Checking your measures</h1><p>This takes a few seconds.</p></section>
@@ -199,7 +199,7 @@ async function captureMidi(m,ui){const N=[],open={},t0=performance.now(),now=()=
 </script><script>
 {let seeded=false;const $=i=>document.getElementById(i),show=i=>{for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=i;$('hm').hidden=i=='home'||i=='rec'||i=='duo'||i=='wait';scrollTo(0,0)};let P='ode',R=null,cur=1,cap=null,AC=null,src=null,buf={},midi=null,useMidi=false,mode='both',K=[],LH=null,last=null,redo=null;
 const NM=['C','C sharp','D','E flat','E','F','F sharp','G','A flat','A','B flat','B'],nn=n=>NM[n%12],nb=()=>D.p[P].R.length;
-const demo=/demo/.test(location.search);
+const demo=/demo/.test(location.pathname+location.search);
 /* archivio sul dispositivo */
 const mem={};const db=new Promise(r=>{try{const q=indexedDB.open('listener',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const put=async(k,v)=>{mem[k]=v;if(demo)return;const d=await db;if(d)try{d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}},get=async k=>{if(k in mem)return mem[k];if(demo)return null;const d=await db;if(!d)return null;return mem[k]=await new Promise(r=>{try{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
