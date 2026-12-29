@@ -35,7 +35,7 @@ function roll(M,T,prog){const n=M.length,F=W/2+1,A=[];const d=new Float64Array(F
 function midiRoll(notes,dur){const n=Math.ceil(dur*SR/H)+30,A=Array.from({length:n},()=>new Float64Array(NP));for(const e of notes){const j=e.n-P0;if(j<0||j>=NP)continue;const a=Math.round(e.t*50),b=Math.min(n-1,Math.round(e.e*50));for(let i=a;i<=b;i++)A[i][j]=Math.max(A[i][j],Math.exp(-(i-a)/90))}return A}
 function events(s){const ev=[];for(const h of['R','L']){let t=0;s[h].forEach((bar,b)=>{for(const[ns,d,fs]of bar){ns.forEach((n,q)=>ev.push({t,d,n,h,b:b+1,f:fs[q]}));t+=d}})}ev.sort((a,b)=>a.t-b.t||a.n-b.n);return ev}
 function pct(a,p){a=[...a].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(p*(a.length-1)))]:0}
-const PAR={LIM:.42,LO:.25,LOL:.22,JUMP:7,FWD:14,START:8,LHW:1,RISE:1.3,RW:24,RE:8,RL:0,OW:.7,OU:1,HR:2.5,HL:.42,NB:1.6,NL:.2,SKIP:.05,STAY:.02,PRE:1.3,NEAR:1,POW:.8};
+const PAR={LIM:.42,LO:.25,LOL:.22,JUMP:7,FWD:14,START:8,LHW:1,RISE:1.3,RW:24,RE:8,RL:0,OW:.7,OU:1,HR:2.5,HL:.42,NB:1.6,REL:.2,NL:.2,SKIP:.05,STAY:.02,PRE:1.3,NEAR:1,POW:.8};
 /* percorso: stato = posizione nel brano; ammessi rallentamenti, accelerazioni e salti all'inizio di una battuta */
 function align(A,ev,nb,o){const end=nb*4*GRID,E=Array.from({length:end},()=>new Float64Array(NP));
   for(const e of ev){const i=Math.round(e.t*GRID),k=Math.round(e.d*GRID);for(let q=0;q<k&&i+q<end;q++)E[i+q][e.n-P0]+=Math.exp(-q/12)+.2}
@@ -74,7 +74,7 @@ function judge(A,s,opt){opt=opt||{};const nb=s.R.length,ev=events(s);const[t0,t1
       for(const n of hold)if(!now.has(n)){const k=n-P0;const held=ev.some(z=>z.n==n&&z.t<t&&z.t+z.d>t+.01);if(!opt.exact&&[...now].some(m=>n-m==12||n-m==19||n-m==24||n-m==28||n-m==31))continue;if(!held&&rise(k,j+2,Math.max(j+3,x1-10))>PAR.HR&&seg[k]>PAR.HL*ref)p.extra.push({n,t})}
       for(const e of exp)for(const v of[-2,-1,1,2]){const n=e.n+v,k=n-P0;if(e.n>=60||k<0||now.has(n)||hold.has(n))continue;if(seg[k]>PAR.NB*seg[e.n-P0]&&seg[k]>PAR.NL*ref&&seg[k]>PAR.PRE*pre[k])p.extra.push({n,t})}
       for(let k=0;k<NP;k++){const n=k+P0;if(now.has(n)||hold.has(n))continue;let oct=false;if(!opt.exact)for(const m of[...now,...hold]){const d=Math.abs(n-m);if(d==12||d==19||d==24||n-m==28||n-m==31)oct=true;if(d==1&&n<56&&seg[k]<PAR.NEAR*seg[m-P0])oct=true}if(oct)continue;
-        if(seg[k]>PAR.LIM*ref&&seg[k]>PAR.PRE*pre[k])p.extra.push({n,t})}});
+        if(seg[k]>PAR.LIM*ref&&seg[k]>PAR.REL*Math.max(...pk)&&seg[k]>PAR.PRE*pre[k])p.extra.push({n,t,v:seg[k]/ref,top:Math.max(...pk)/ref})}});
     const need=b=>on.filter(t=>t>=(b-1)*4&&t<b*4&&ev.find(e=>e.t==t)).length;
     for(const k in per){const c=per[k].n/need(+k);if(c<.5)continue;const old=bars[k-1],bad=per[k].miss.length+per[k].extra.length;if(old){old.tries++;const full=c>=.99,of=old.cov>=.99;if(of&&!full)continue;if(of==full&&old.miss.length+old.extra.length<=bad)continue}bars[k-1]={cov:c,miss:per[k].miss,extra:per[k].extra,tries:(bars[k-1]?bars[k-1].tries:0)+1}}});
   return{dbg:opt.dbg?{path,ref,runs}:0,bars:bars.map((b,i)=>b?{bar:i+1,ok:!b.miss.length&&!b.extra.length,miss:b.miss,extra:b.extra,tries:b.tries}:{bar:i+1,ok:null}),restarts,ref,fit}}
